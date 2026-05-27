@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings – Admin | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/admin/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Settings</h1><p>Configure system preferences and organization settings.</p></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:240px 1fr;gap:var(--space-6);align-items:start">
+      <div class="card">
+        <div class="card-body" style="padding:var(--space-4) 0">
+          <nav>
+            <button class="sidebar-item active" onclick="showSection('general')" style="width:100%;border-radius:0">⚙ General</button>
+            <button class="sidebar-item" onclick="showSection('company')" style="width:100%;border-radius:0">🏢 Company</button>
+            <button class="sidebar-item" onclick="showSection('leave')" style="width:100%;border-radius:0">📋 Leave Policy</button>
+            <button class="sidebar-item" onclick="showSection('notify')" style="width:100%;border-radius:0">🔔 Notifications</button>
+            <button class="sidebar-item" onclick="showSection('security')" style="width:100%;border-radius:0">🔒 Security</button>
+          </nav>
+        </div>
+      </div>
+
+      <div>
+        <div id="section-general" class="card">
+          <div class="card-header"><h3>General Settings</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">System Name</label><input class="form-control" type="text" value="CorpEMS" /></div>
+            <div class="form-group"><label class="form-label">Default Language</label><select class="form-control"><option>English (US)</option><option>English (UK)</option></select></div>
+            <div class="form-group"><label class="form-label">Timezone</label><select class="form-control"><option>UTC-08:00 Pacific Time</option><option>UTC-05:00 Eastern Time</option><option>UTC+00:00 UTC</option><option>UTC+05:30 India Standard Time</option></select></div>
+            <div class="form-group"><label class="form-label">Date Format</label><select class="form-control"><option>MM/DD/YYYY</option><option>DD/MM/YYYY</option><option>YYYY-MM-DD</option></select></div>
+            <div class="form-group" style="margin:0"><label class="form-label">Appearance</label><div class="flex gap-3"><label class="checkbox-label" style="cursor:pointer"><input type="radio" name="theme" value="light" checked /> Light Mode</label><label class="checkbox-label" style="cursor:pointer"><input type="radio" name="theme" value="dark" /> Dark Mode</label></div></div>
+          </div>
+          <div class="modal-footer" style="border-top:1px solid var(--border-color);padding:var(--space-4) var(--space-6)"><button class="btn btn-primary" onclick="saveSettings()">Save Changes</button></div>
+        </div>
+
+        <div id="section-company" class="card" style="display:none">
+          <div class="card-header"><h3>Company Information</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">Company Name</label><input class="form-control" type="text" value="Corp Inc." /></div>
+            <div class="form-group"><label class="form-label">Industry</label><select class="form-control"><option>Technology</option><option>Finance</option><option>Healthcare</option></select></div>
+            <div class="form-group"><label class="form-label">Company Email</label><input class="form-control" type="email" value="hr@corp.com" /></div>
+            <div class="form-group" style="margin:0"><label class="form-label">Address</label><textarea class="form-control" rows="3">123 Corporate Blvd, San Francisco, CA 94105</textarea></div>
+          </div>
+          <div class="modal-footer" style="border-top:1px solid var(--border-color);padding:var(--space-4) var(--space-6)"><button class="btn btn-primary" onclick="saveSettings()">Save Changes</button></div>
+        </div>
+
+        <div id="section-leave" class="card" style="display:none">
+          <div class="card-header"><h3>Leave Policy</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">Annual Leave Days</label><input class="form-control" type="number" value="20" min="0" /></div>
+            <div class="form-group"><label class="form-label">Sick Leave Days</label><input class="form-control" type="number" value="12" min="0" /></div>
+            <div class="form-group"><label class="form-label">Casual Leave Days</label><input class="form-control" type="number" value="6" min="0" /></div>
+            <div class="form-group" style="margin:0"><label class="form-label">Carry Forward Policy</label><select class="form-control"><option>No carry forward</option><option>Up to 5 days</option><option>Up to 10 days</option><option>All unused days</option></select></div>
+          </div>
+          <div class="modal-footer" style="border-top:1px solid var(--border-color);padding:var(--space-4) var(--space-6)"><button class="btn btn-primary" onclick="saveSettings()">Save Changes</button></div>
+        </div>
+
+        <div id="section-notify" class="card" style="display:none">
+          <div class="card-header"><h3>Notification Settings</h3></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:var(--space-5)">
+            <label class="checkbox-label" style="gap:var(--space-3)"><input type="checkbox" checked /> Email on new leave request</label>
+            <label class="checkbox-label" style="gap:var(--space-3)"><input type="checkbox" checked /> Email on leave approval/rejection</label>
+            <label class="checkbox-label" style="gap:var(--space-3)"><input type="checkbox" /> Daily attendance summary email</label>
+            <label class="checkbox-label" style="gap:var(--space-3)"><input type="checkbox" checked /> Task deadline reminders</label>
+          </div>
+          <div class="modal-footer" style="border-top:1px solid var(--border-color);padding:var(--space-4) var(--space-6)"><button class="btn btn-primary" onclick="saveSettings()">Save Changes</button></div>
+        </div>
+
+        <div id="section-security" class="card" style="display:none">
+          <div class="card-header"><h3>Security Settings</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">Session Timeout (minutes)</label><input class="form-control" type="number" value="60" min="5" /></div>
+            <div class="form-group"><label class="form-label">Password Min Length</label><input class="form-control" type="number" value="8" min="6" /></div>
+            <div class="form-group" style="margin:0"><label class="form-label">Two-Factor Authentication</label><select class="form-control"><option>Disabled</option><option>Optional</option><option>Required for admins</option><option>Required for all</option></select></div>
+          </div>
+          <div class="modal-footer" style="border-top:1px solid var(--border-color);padding:var(--space-4) var(--space-6)"><button class="btn btn-primary" onclick="saveSettings()">Save Changes</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('admin');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('Settings', 'Admin');
+
+      window.showSection = function(id) {
+        document.querySelectorAll('[id^="section-"]').forEach(function(el) { el.style.display = 'none'; });
+        document.getElementById('section-' + id).style.display = 'block';
+        document.querySelectorAll('.sidebar-item').forEach(function(b) { b.classList.remove('active'); });
+        event.currentTarget.classList.add('active');
+      };
+
+      window.saveSettings = function() {
+        showToast('Settings saved', 'success');
+      };
+    })();
+  </script>
+</body>
+</html>

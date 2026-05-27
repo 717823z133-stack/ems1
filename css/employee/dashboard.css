@@ -1,0 +1,138 @@
+/* ==============================================
+   EMPLOYEE DASHBOARD CSS
+   ============================================== */
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--navbar-height);
+  padding: var(--content-padding);
+  min-height: calc(100vh - var(--navbar-height));
+  transition: margin-left var(--transition-slow);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.dashboard-row {
+  display: grid;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.dashboard-row.cols-2-1 { grid-template-columns: 2fr 1fr; }
+.dashboard-row.cols-1-1 { grid-template-columns: 1fr 1fr; }
+
+/* Welcome Banner */
+.welcome-banner {
+  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-500) 100%);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6) var(--space-8);
+  margin-bottom: var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  overflow: hidden;
+  position: relative;
+}
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: 60px;
+  width: 200px;
+  height: 200px;
+  background: rgba(255,255,255,.06);
+  border-radius: 50%;
+}
+.welcome-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  right: 0;
+  width: 160px;
+  height: 160px;
+  background: rgba(255,255,255,.05);
+  border-radius: 50%;
+}
+.welcome-text { position: relative; }
+.welcome-text h2 { font-size: 1.375rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.welcome-text p  { font-size: 0.9375rem; color: rgba(255,255,255,.8); }
+.welcome-actions { display: flex; gap: var(--space-3); position: relative; }
+.welcome-btn {
+  padding: 9px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: none;
+}
+.welcome-btn-primary { background: #fff; color: var(--primary-700); }
+.welcome-btn-primary:hover { background: rgba(255,255,255,.9); transform: translateY(-1px); }
+.welcome-btn-outline { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+.welcome-btn-outline:hover { background: rgba(255,255,255,.25); }
+
+/* My Tasks */
+.my-task-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+.my-task-item:last-child { border-bottom: none; }
+.my-task-info { flex: 1; min-width: 0; }
+.my-task-title { font-size: 0.875rem; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+.my-task-meta  { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-3); }
+
+/* Attendance Timeline */
+.attendance-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.timeline-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary-500);
+}
+.timeline-line {
+  width: 2px;
+  height: 24px;
+  background: var(--border-color);
+}
+.timeline-content { flex: 1; padding-bottom: var(--space-2); }
+.timeline-date  { font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); }
+.timeline-hours { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+
+@media (max-width: 1280px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1024px) {
+  .dashboard-row.cols-2-1 { grid-template-columns: 1fr; }
+  .dashboard-row.cols-1-1 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .main-content { margin-left: 0; }
+  .welcome-actions { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .welcome-banner { flex-direction: column; align-items: flex-start; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – Employee | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/employee/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h2>Good morning, <span id="welcome-name">—</span>!</h2>
+        <p id="today-date">Loading…</p>
+      </div>
+      <div class="welcome-actions">
+        <button class="welcome-btn welcome-btn-primary" id="checkin-btn">Check In</button>
+        <button class="welcome-btn welcome-btn-outline" onclick="window.location.href='leaves.html'">Request Leave</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon green">📅</div><div class="stat-info"><div class="stat-value" id="stat-attendance">—</div><div class="stat-label">Days Present (Month)</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="stat-value" id="stat-leaves">—</div><div class="stat-label">Leave Days Used</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">✓</div><div class="stat-info"><div class="stat-value" id="stat-tasks">—</div><div class="stat-label">Total Tasks</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">⬛</div><div class="stat-info"><div class="stat-value" id="stat-done">—</div><div class="stat-label">Tasks Completed</div></div></div>
+    </div>
+
+    <div class="dashboard-row cols-2-1">
+      <div class="card">
+        <div class="card-header"><h3>My Pending Tasks</h3><a href="tasks.html" class="btn btn-sm btn-secondary">View all</a></div>
+        <div class="card-body" style="padding:0 var(--space-6)"><div id="my-tasks"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Leave Balance</h3><a href="leaves.html" class="btn btn-sm btn-secondary">Apply</a></div>
+        <div class="card-body"><div id="leave-balance"></div></div>
+      </div>
+    </div>
+
+    <div class="dashboard-row cols-1-1">
+      <div class="card">
+        <div class="card-header"><h3>Recent Attendance</h3><a href="attendance.html" class="btn btn-sm btn-secondary">Full history</a></div>
+        <div class="card-body"><div class="attendance-timeline" id="attendance-timeline"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Quick Links</h3></div>
+        <div class="card-body">
+          <div class="quick-actions">
+            <button class="quick-action-btn" onclick="window.location.href='profile.html'"><span class="quick-action-icon">👤</span>My Profile</button>
+            <button class="quick-action-btn" onclick="window.location.href='salary.html'"><span class="quick-action-icon">💰</span>Salary</button>
+            <button class="quick-action-btn" onclick="window.location.href='leaves.html'"><span class="quick-action-icon">📋</span>Apply Leave</button>
+            <button class="quick-action-btn" onclick="window.location.href='tasks.html'"><span class="quick-action-icon">✓</span>My Tasks</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/employee/dashboard.js"></script>
+</body>
+</html>

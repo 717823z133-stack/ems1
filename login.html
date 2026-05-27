@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/login.css" />
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-branding">
+      <div class="login-brand-logo">
+        <div class="logo-icon">E</div>
+        <span class="logo-text">CorpEMS</span>
+      </div>
+      <h1 class="login-brand-headline">Manage your<br /><span>workforce</span> smarter.</h1>
+      <p class="login-brand-desc">A unified platform for admins, managers, and employees to track attendance, manage leaves, assign tasks, and monitor performance.</p>
+      <div class="login-features">
+        <div class="login-feature"><div class="login-feature-icon">👥</div>Employee management &amp; profiles</div>
+        <div class="login-feature"><div class="login-feature-icon">📅</div>Attendance tracking &amp; reporting</div>
+        <div class="login-feature"><div class="login-feature-icon">✓</div>Task assignment &amp; progress monitoring</div>
+        <div class="login-feature"><div class="login-feature-icon">📊</div>Analytics &amp; performance insights</div>
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <div class="login-form-header">
+        <h1>Welcome back</h1>
+        <p>Sign in to your account to continue</p>
+      </div>
+
+      <div class="role-selector" role="tablist" aria-label="Login role">
+        <button class="role-btn active" data-role="admin" type="button">🔑 Admin</button>
+        <button class="role-btn" data-role="manager" type="button">👔 Manager</button>
+        <button class="role-btn" data-role="employee" type="button">👤 Employee</button>
+      </div>
+
+      <div class="form-error hidden" id="form-error" role="alert" aria-live="polite">
+        <span>⚠</span>
+        <span id="error-message"></span>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <div class="input-group">
+            <span class="input-icon">✉</span>
+            <input class="form-control" type="email" id="email" name="email" placeholder="you@corp.com" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-group">
+            <span class="input-icon">🔒</span>
+            <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="input-action" id="toggle-password" aria-label="Toggle password visibility">👁</button>
+          </div>
+        </div>
+        <div class="login-extras">
+          <label class="checkbox-label"><input type="checkbox" id="remember-me" /> Remember me</label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="login-btn" id="login-btn">
+          <span id="login-btn-text">Sign In</span>
+          <span id="login-spinner" class="spinner hidden" style="width:16px;height:16px;border-width:2px;border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>
+        </button>
+      </form>
+
+      <div class="demo-accounts">
+        <div class="demo-accounts-label">Quick demo login — click to fill</div>
+        <div class="demo-grid">
+          <div class="demo-card" data-email="admin@corp.com" data-pass="admin123" data-role="admin">
+            <div class="demo-card-role">Admin</div>
+            <div class="demo-card-email">admin@corp.com</div>
+          </div>
+          <div class="demo-card" data-email="manager@corp.com" data-pass="manager123" data-role="manager">
+            <div class="demo-card-role">Manager</div>
+            <div class="demo-card-email">manager@corp.com</div>
+          </div>
+          <div class="demo-card" data-email="employee@corp.com" data-pass="employee123" data-role="employee">
+            <div class="demo-card-role">Employee</div>
+            <div class="demo-card-email">employee@corp.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-footer">© 2026 CorpEMS. All rights reserved.</div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    initTheme();
+
+    if (isAuthenticated()) redirectToDashboard();
+
+    var selectedRole = 'admin';
+
+    document.querySelectorAll('.role-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.role-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        selectedRole = btn.dataset.role;
+      });
+    });
+
+    document.querySelectorAll('.demo-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        document.getElementById('email').value = card.dataset.email;
+        document.getElementById('password').value = card.dataset.pass;
+        var roleBtn = document.querySelector('.role-btn[data-role="' + card.dataset.role + '"]');
+        if (roleBtn) roleBtn.click();
+      });
+    });
+
+    document.getElementById('toggle-password').addEventListener('click', function() {
+      var input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var email = document.getElementById('email').value.trim();
+      var password = document.getElementById('password').value;
+      var errBox = document.getElementById('form-error');
+      var errMsg = document.getElementById('error-message');
+      var btnText = document.getElementById('login-btn-text');
+      var spinner = document.getElementById('login-spinner');
+
+      btnText.textContent = 'Signing in…';
+      spinner.classList.remove('hidden');
+      document.getElementById('login-btn').disabled = true;
+      errBox.classList.add('hidden');
+
+      setTimeout(function() {
+        var result = login(email, password, selectedRole);
+        btnText.textContent = 'Sign In';
+        spinner.classList.add('hidden');
+        document.getElementById('login-btn').disabled = false;
+
+        if (result.error) {
+          errMsg.textContent = result.error;
+          errBox.classList.remove('hidden');
+        } else {
+          redirectToDashboard();
+        }
+      }, 600);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Management – Admin | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/admin/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Leave Management</h1><p>Review and approve or reject employee leave requests.</p></div>
+    </div>
+
+    <div class="stats-grid" id="leave-stats" style="margin-bottom:var(--space-6)"></div>
+
+    <div class="toolbar">
+      <div class="search-bar" style="max-width:280px"><span class="search-icon">🔍</span><input type="search" class="form-control" id="search-input" placeholder="Search employee…" /></div>
+      <select class="form-control" id="filter-status" style="width:auto"><option value="">All Statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
+      <select class="form-control" id="filter-type" style="width:auto"><option value="">All Types</option><option value="annual">Annual</option><option value="sick">Sick</option><option value="casual">Casual</option></select>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table class="table"><thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody id="leaves-tbody"><tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">Loading…</td></tr></tbody></table>
+      </div>
+    </div>
+    <div id="pagination" style="margin-top:var(--space-5)"></div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('admin');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('Leaves', 'Admin');
+
+      var filtered = [], page = 1;
+
+      function renderStats() {
+        var total = LEAVES.length;
+        var pending = LEAVES.filter(function(l) { return l.status === 'pending'; }).length;
+        var approved = LEAVES.filter(function(l) { return l.status === 'approved'; }).length;
+        var rejected = LEAVES.filter(function(l) { return l.status === 'rejected'; }).length;
+        var el = document.getElementById('leave-stats');
+        if (!el) return;
+        el.innerHTML = '<div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="stat-value">' + total + '</div><div class="stat-label">Total Requests</div></div></div><div class="stat-card"><div class="stat-icon amber">⏳</div><div class="stat-info"><div class="stat-value">' + pending + '</div><div class="stat-label">Pending</div></div></div><div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value">' + approved + '</div><div class="stat-label">Approved</div></div></div><div class="stat-card"><div class="stat-icon red">✗</div><div class="stat-info"><div class="stat-value">' + rejected + '</div><div class="stat-label">Rejected</div></div></div>';
+      }
+
+      function applyFilters() {
+        var q = document.getElementById('search-input').value.toLowerCase();
+        var status = document.getElementById('filter-status').value;
+        var type = document.getElementById('filter-type').value;
+        filtered = LEAVES.filter(function(l) {
+          if (status && l.status !== status) return false;
+          if (type && l.type !== type) return false;
+          if (q) {
+            var emp = EMPLOYEES.find(function(e) { return e.id === l.employeeId; });
+            if (!emp || !emp.name.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+        filtered.sort(function(a, b) { return b.appliedDate.localeCompare(a.appliedDate); });
+        page = 1;
+        render();
+      }
+
+      function render() {
+        var data = paginate(filtered, page, 12);
+        var tbody = document.getElementById('leaves-tbody');
+        if (!tbody) return;
+        if (!data.items.length) {
+          tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">📋</div><h3>No leave requests</h3></div></td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.items.map(function(l) {
+          var emp = EMPLOYEES.find(function(e) { return e.id === l.employeeId; });
+          var color = getAvatarColor(emp ? emp.name : '');
+          var isPending = l.status === 'pending';
+          return '<tr><td><div class="flex items-center gap-2"><div class="avatar avatar-sm" style="background:' + color + '22;color:' + color + '">' + getInitials(emp ? emp.name : '?') + '</div><span class="font-medium">' + sanitize(emp ? emp.name : l.employeeId) + '</span></div></td><td style="text-transform:capitalize">' + l.type + '</td><td>' + formatDate(l.startDate) + '</td><td>' + formatDate(l.endDate) + '</td><td>' + l.days + '</td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + sanitize(l.reason) + '">' + sanitize(l.reason) + '</td><td>' + statusBadge(l.status) + '</td><td>' + (isPending ? '<div class="action-group"><button class="btn btn-sm btn-success" onclick="changeStatus(\x27' + l.id + '\x27, \x27approved\x27)">Approve</button><button class="btn btn-sm btn-danger" onclick="changeStatus(\x27' + l.id + '\x27, \x27rejected\x27)">Reject</button></div>' : '—') + '</td></tr>';
+        }).join('');
+        renderPagination(document.getElementById('pagination'), { total: data.total, pages: data.pages, page: data.page }, function(p) { page = p; render(); });
+      }
+
+      window.changeStatus = function(id, status) {
+        var l = LEAVES.find(function(lv) { return lv.id === id; });
+        if (!l) return;
+        l.status = status;
+        renderStats();
+        applyFilters();
+        showToast('Leave ' + status, status === 'approved' ? 'success' : 'error');
+      };
+
+      document.getElementById('search-input').addEventListener('input', applyFilters);
+      document.getElementById('filter-status').addEventListener('change', applyFilters);
+      document.getElementById('filter-type').addEventListener('change', applyFilters);
+
+      renderStats();
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

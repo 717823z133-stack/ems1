@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasks – Manager | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/manager/tasks.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Task Management</h1><p>Assign and track tasks for your team members.</p></div>
+      <div class="page-header-actions"><button class="btn btn-primary" id="add-task-btn">+ Assign Task</button></div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:var(--space-6)">
+      <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="stat-value" id="stat-total">—</div><div class="stat-label">Total Tasks</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">⏳</div><div class="stat-info"><div class="stat-value" id="stat-pending">—</div><div class="stat-label">Pending</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">▶</div><div class="stat-info"><div class="stat-value" id="stat-inprog">—</div><div class="stat-label">In Progress</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value" id="stat-done">—</div><div class="stat-label">Completed</div></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-bar" style="max-width:280px"><span class="search-icon">🔍</span><input type="search" class="form-control" id="task-search" placeholder="Search tasks…" /></div>
+      <select class="form-control" id="filter-priority" style="width:auto"><option value="">All Priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+    </div>
+
+    <div class="kanban-board">
+      <div class="kanban-column">
+        <div class="kanban-column-header"><div class="kanban-column-title"><span class="dot dot-pending"></span>Pending</div><span class="kanban-count" id="count-pending">0</span></div>
+        <div class="kanban-cards" id="col-pending"></div>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-column-header"><div class="kanban-column-title"><span class="dot dot-inprogress"></span>In Progress</div><span class="kanban-count" id="count-inprogress">0</span></div>
+        <div class="kanban-cards" id="col-inprogress"></div>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-column-header"><div class="kanban-column-title"><span class="dot dot-completed"></span>Completed</div><span class="kanban-count" id="count-completed">0</span></div>
+        <div class="kanban-cards" id="col-completed"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="add-task-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h3>Assign New Task</h3><button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <form id="add-task-form">
+          <div class="form-group"><label class="form-label">Task Title *</label><input class="form-control" type="text" id="new-title" placeholder="e.g. Implement login feature" required /></div>
+          <div class="form-group"><label class="form-label">Description</label><textarea class="form-control" id="new-desc" rows="3" placeholder="Describe the task…"></textarea></div>
+          <div class="form-group"><label class="form-label">Assign To *</label><select class="form-control" id="new-assign" required><option value="">Select team member</option></select></div>
+          <div class="form-group"><label class="form-label">Priority</label><select class="form-control" id="new-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+          <div class="form-group" style="margin:0"><label class="form-label">Due Date *</label><input class="form-control" type="date" id="new-due" required /></div>
+        </form>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary modal-close">Cancel</button><button class="btn btn-primary" id="save-task-btn">Assign Task</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="task-detail-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h3 id="detail-title">Task Details</h3><button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <p class="text-secondary" id="detail-desc" style="margin-bottom:var(--space-5)"></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-5)">
+          <div><div class="form-label">Assigned To</div><div class="font-medium" id="detail-assigned"></div></div>
+          <div><div class="form-label">Due Date</div><div class="font-medium" id="detail-due"></div></div>
+          <div><div class="form-label">Priority</div><div id="detail-priority"></div></div>
+          <div><div class="form-label">Status</div><div id="detail-status"></div></div>
+          <div><div class="form-label">Created</div><div class="font-medium" id="detail-created"></div></div>
+        </div>
+        <div class="form-group"><div class="flex justify-between text-sm text-secondary mb-2"><span>Progress</span><span id="detail-progress-val">0%</span></div><div class="progress"><div class="progress-bar" id="detail-progress-bar" style="width:0%"></div></div></div>
+        <hr class="divider" />
+        <div class="form-group" style="margin:0"><label class="form-label">Update Status</label><select class="form-control" id="update-status"><option value="pending">Pending</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary modal-close">Close</button><button class="btn btn-primary" id="update-status-btn">Update Status</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/manager/tasks.js"></script>
+</body>
+</html>

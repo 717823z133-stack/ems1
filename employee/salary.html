@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salary – Employee | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/employee/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Salary Details</h1><p>View your compensation breakdown and pay history.</p></div>
+      <div class="page-header-actions"><button class="btn btn-secondary" onclick="window.print()">⬇ Download Slip</button></div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:var(--space-6)">
+      <div class="stat-card"><div class="stat-icon green">💰</div><div class="stat-info"><div class="stat-value" id="stat-gross">—</div><div class="stat-label">Gross Salary</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">📊</div><div class="stat-info"><div class="stat-value" id="stat-tax">—</div><div class="stat-label">Tax Deduction</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">🏥</div><div class="stat-info"><div class="stat-value" id="stat-deduct">—</div><div class="stat-label">Other Deductions</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">✓</div><div class="stat-info"><div class="stat-value" id="stat-net">—</div><div class="stat-label">Net Salary</div></div></div>
+    </div>
+
+    <div class="dashboard-row cols-1-1">
+      <div class="card">
+        <div class="card-header"><h3>Monthly Breakdown</h3></div>
+        <div class="card-body"><div id="salary-breakdown"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Pay History</h3></div>
+        <div class="table-wrapper">
+          <table class="table">
+            <thead><tr><th>Month</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Status</th></tr></thead>
+            <tbody id="pay-history"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('employee');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('Salary', 'Employee');
+
+      var emp = EMPLOYEES.find(function(e) { return e.id === user.id; });
+      if (!emp) return;
+
+      var gross = emp.salary;
+      var tax = Math.round(gross * 0.22);
+      var insurance = Math.round(gross * 0.03);
+      var retirement = Math.round(gross * 0.05);
+      var net = gross - tax - insurance - retirement;
+      var monthly = Math.round(net / 12);
+
+      // Stats
+      document.getElementById('stat-gross').textContent = formatCurrency(Math.round(gross / 12));
+      document.getElementById('stat-tax').textContent = formatCurrency(Math.round(tax / 12));
+      document.getElementById('stat-deduct').textContent = formatCurrency(Math.round((insurance + retirement) / 12));
+      document.getElementById('stat-net').textContent = formatCurrency(monthly);
+
+      // Breakdown
+      var items = [
+        { label: 'Base Salary', amount: gross, type: 'credit' },
+        { label: 'Performance Bonus', amount: 5000, type: 'credit' },
+        { label: 'Federal Tax', amount: -tax, type: 'debit' },
+        { label: 'Health Insurance', amount: -insurance, type: 'debit' },
+        { label: 'Retirement (401k)', amount: -retirement, type: 'debit' }
+      ];
+      var bd = document.getElementById('salary-breakdown');
+      if (bd) {
+        bd.innerHTML = items.map(function(it) {
+          return '<div class="flex justify-between items-center" style="padding:var(--space-3) 0;border-bottom:1px solid var(--border-color)"><span class="text-secondary">' + it.label + '</span><span class="font-semibold ' + (it.type === 'debit' ? 'text-error' : 'text-success') + '">' + (it.amount > 0 ? '+' : '') + formatCurrency(it.amount) + '</span></div>';
+        }).join('') +
+        '<div class="flex justify-between items-center" style="padding:var(--space-4) 0"><span class="font-semibold">Annual Net</span><span class="font-bold text-xl">' + formatCurrency(net) + '</span></div>';
+      }
+
+      // Pay history (last 6 months)
+      var tbody = document.getElementById('pay-history');
+      if (tbody) {
+        var months = [];
+        for (var i = 0; i < 6; i++) {
+          var d = new Date();
+          d.setMonth(d.getMonth() - i);
+          months.push({ month: d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), paid: i > 0 });
+        }
+        tbody.innerHTML = months.map(function(m) {
+          var gm = Math.round(gross / 12) + Math.round(Math.random() * 500 - 250);
+          var dm = Math.round((tax + insurance + retirement) / 12);
+          var nm = gm - dm;
+          return '<tr><td>' + m.month + '</td><td>' + formatCurrency(gm) + '</td><td>' + formatCurrency(dm) + '</td><td class="font-semibold">' + formatCurrency(nm) + '</td><td><span class="badge ' + (m.paid ? 'badge-green' : 'badge-amber') + '">' + (m.paid ? 'Paid' : 'Processing') + '</span></td></tr>';
+        }).join('');
+      }
+    })();
+  </script>
+</body>
+</html>

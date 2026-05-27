@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – Manager | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/manager/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Team Dashboard</h1><p>Overview of your team's performance, attendance, and tasks.</p></div>
+      <div class="page-header-actions"><button class="btn btn-primary" onclick="window.location.href='tasks.html'">+ Assign Task</button></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon blue">👥</div><div class="stat-info"><div class="stat-value" id="stat-team">—</div><div class="stat-label">Team Members</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value" id="stat-present">—</div><div class="stat-label">Present Today</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">📋</div><div class="stat-info"><div class="stat-value" id="stat-leaves">—</div><div class="stat-label">Pending Leaves</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">✓</div><div class="stat-info"><div class="stat-value" id="stat-tasks">—</div><div class="stat-label">Active Tasks</div></div></div>
+    </div>
+
+    <div class="dashboard-row cols-1-1">
+      <div class="card">
+        <div class="card-header"><h3>Team Members</h3><a href="team.html" class="btn btn-sm btn-secondary">View all</a></div>
+        <div class="card-body"><div class="team-mini-grid" id="team-mini-grid"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>High Priority Tasks</h3><a href="tasks.html" class="btn btn-sm btn-secondary">Manage</a></div>
+        <div class="card-body" style="padding:var(--space-4) var(--space-6)"><div id="priority-tasks"></div></div>
+      </div>
+    </div>
+
+    <div class="dashboard-row cols-2-1">
+      <div class="card">
+        <div class="card-header"><h3>Pending Leave Approvals</h3><a href="approvals.html" class="btn btn-sm btn-secondary">View all</a></div>
+        <div class="table-wrapper"><table class="table"><thead><tr><th>Employee</th><th>Type</th><th>Duration</th><th>Days</th><th>Action</th></tr></thead><tbody id="leave-table-body"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Quick Actions</h3></div>
+        <div class="card-body">
+          <div class="quick-actions">
+            <button class="quick-action-btn" onclick="window.location.href='tasks.html'"><span class="quick-action-icon">✓</span>New Task</button>
+            <button class="quick-action-btn" onclick="window.location.href='approvals.html'"><span class="quick-action-icon">📋</span>Approvals</button>
+            <button class="quick-action-btn" onclick="window.location.href='team.html'"><span class="quick-action-icon">👥</span>My Team</button>
+            <button class="quick-action-btn" onclick="window.location.href='reports.html'"><span class="quick-action-icon">📊</span>Reports</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Team Performance</h3><a href="reports.html" class="btn btn-sm btn-secondary">Full report</a></div>
+      <div class="table-wrapper"><table class="table"><thead><tr><th>Employee</th><th>Position</th><th>Tasks Assigned</th><th>Completed</th><th>Completion Rate</th></tr></thead><tbody id="perf-tbody"><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr></tbody></table></div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/manager/dashboard.js"></script>
+</body>
+</html>

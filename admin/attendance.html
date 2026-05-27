@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance – Admin | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/admin/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Attendance Monitoring</h1><p>Track daily attendance records for all employees.</p></div>
+      <div class="page-header-actions"><input type="date" class="form-control" id="filter-date" style="width:auto" /><button class="btn btn-primary">Export CSV</button></div>
+    </div>
+
+    <div class="stats-grid" id="att-stats" style="margin-bottom:var(--space-6)"></div>
+
+    <div class="toolbar">
+      <div class="search-bar" style="max-width:280px"><span class="search-icon">🔍</span><input type="search" class="form-control" id="search-input" placeholder="Search employee…" /></div>
+      <select class="form-control" id="filter-status" style="width:auto"><option value="">All Statuses</option><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option></select>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table class="table"><thead><tr><th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead><tbody id="att-tbody"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">Loading…</td></tr></tbody></table>
+      </div>
+    </div>
+    <div id="pagination" style="margin-top:var(--space-5)"></div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('admin');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('Attendance', 'Admin');
+
+      var filtered = [], page = 1;
+      var monthInput = document.getElementById('filter-date');
+      monthInput.value = new Date().toISOString().slice(0, 10);
+
+      function renderStats() {
+        var today = new Date().toISOString().slice(0, 10);
+        var todayAtt = ATTENDANCE.filter(function(a) { return a.date === today; });
+        var totalEmp = EMPLOYEES.filter(function(e) { return e.role === 'employee' && e.status === 'active'; }).length;
+        var present = todayAtt.filter(function(a) { return a.status === 'present'; }).length;
+        var late = todayAtt.filter(function(a) { return a.status === 'late'; }).length;
+        var absent = totalEmp - present - late;
+        var el = document.getElementById('att-stats');
+        if (!el) return;
+        el.innerHTML = '<div class="stat-card"><div class="stat-icon blue">👥</div><div class="stat-info"><div class="stat-value">' + totalEmp + '</div><div class="stat-label">Total Employees</div></div></div><div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value">' + present + '</div><div class="stat-label">Present</div></div></div><div class="stat-card"><div class="stat-icon amber">⏰</div><div class="stat-info"><div class="stat-value">' + late + '</div><div class="stat-label">Late</div></div></div><div class="stat-card"><div class="stat-icon red">✗</div><div class="stat-info"><div class="stat-value">' + Math.max(absent, 0) + '</div><div class="stat-label">Absent</div></div></div>';
+      }
+
+      function applyFilters() {
+        var search = document.getElementById('search-input').value.toLowerCase();
+        var status = document.getElementById('filter-status').value;
+        var dateV = document.getElementById('filter-date').value;
+        filtered = ATTENDANCE.filter(function(a) {
+          if (status && a.status !== status) return false;
+          if (dateV && a.date !== dateV) return false;
+          var emp = EMPLOYEES.find(function(e) { return e.id === a.employeeId; });
+          if (search && emp && !emp.name.toLowerCase().includes(search)) return false;
+          return true;
+        });
+        filtered.sort(function(a, b) { return b.date.localeCompare(a.date); });
+        page = 1;
+        render();
+      }
+
+      function render() {
+        var data = paginate(filtered, page, 15);
+        var tbody = document.getElementById('att-tbody');
+        if (!tbody) return;
+        if (!data.items.length) {
+          tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">📅</div><h3>No records found</h3></div></td></tr>';
+          renderPagination(document.getElementById('pagination'), { total: 0, pages: 0, page: 1 }, function() {});
+          return;
+        }
+        tbody.innerHTML = data.items.map(function(a) {
+          var emp = EMPLOYEES.find(function(e) { return e.id === a.employeeId; });
+          var color = getAvatarColor(emp ? emp.name : '');
+          return '<tr><td><div class="flex items-center gap-2"><div class="avatar avatar-sm" style="background:' + color + '22;color:' + color + '">' + getInitials(emp ? emp.name : '?') + '</div><div><div class="font-medium">' + sanitize(emp ? emp.name : a.employeeId) + '</div><div class="text-sm text-muted">' + sanitize(emp ? emp.department : '') + '</div></div></div></td><td>' + formatDate(a.date, { weekday: 'short', month: 'short', day: 'numeric' }) + '</td><td>' + (a.checkIn || '—') + '</td><td>' + (a.checkOut || '—') + '</td><td>' + (a.hoursWorked ? a.hoursWorked + 'h' : '—') + '</td><td>' + statusBadge(a.status) + '</td></tr>';
+        }).join('');
+        renderPagination(document.getElementById('pagination'), { total: data.total, pages: data.pages, page: data.page }, function(p) { page = p; render(); });
+      }
+
+      document.getElementById('search-input').addEventListener('input', applyFilters);
+      document.getElementById('filter-status').addEventListener('change', applyFilters);
+      document.getElementById('filter-date').addEventListener('change', applyFilters);
+
+      renderStats();
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

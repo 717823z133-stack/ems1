@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employees – Admin | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/admin/employees.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info">
+        <h1>Employee Management</h1>
+        <p>Manage all employees, their profiles, and status.</p>
+      </div>
+      <div class="page-header-actions">
+        <span class="badge badge-blue" id="employee-count"></span>
+        <button class="btn btn-secondary" id="filter-toggle">⚡ Filters</button>
+        <button class="btn btn-primary" id="add-employee-btn">+ Add Employee</button>
+      </div>
+    </div>
+
+    <div class="filter-panel" id="filter-panel">
+      <div class="filter-grid">
+        <div class="form-group" style="margin:0"><label class="form-label">Department</label><select class="form-control" id="filter-dept"><option value="">All Departments</option><option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option></select></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Role</label><select class="form-control" id="filter-role"><option value="">All Roles</option><option value="employee">Employee</option><option value="manager">Manager</option></select></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Status</label><select class="form-control" id="filter-status"><option value="">All Statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-bar flex-1" style="max-width:320px"><span class="search-icon">🔍</span><input type="search" class="form-control" id="search-input" placeholder="Search name, email, department…" /></div>
+      <div style="margin-left:auto;display:flex;gap:var(--space-3);align-items:center"><div class="view-toggle"><button class="view-toggle-btn active" data-view="table" title="Table view">☰</button><button class="view-toggle-btn" data-view="grid" title="Grid view">⊞</button></div></div>
+    </div>
+
+    <div id="table-view" class="card">
+      <div class="table-wrapper">
+        <table class="table"><thead><tr><th data-sort="name">Employee ↕</th><th data-sort="email">Email ↕</th><th data-sort="department">Department ↕</th><th data-sort="position">Position ↕</th><th data-sort="joinDate">Join Date ↕</th><th>Status</th><th>Actions</th></tr></thead><tbody id="employees-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Loading employees…</td></tr></tbody></table>
+      </div>
+    </div>
+    <div id="grid-view" class="employee-grid" style="display:none"></div>
+    <div id="pagination" style="margin-top:var(--space-5)"></div>
+  </main>
+
+  <div class="modal-overlay" id="view-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h3>Employee Details</h3><button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <div class="employee-detail">
+          <div class="employee-detail-avatar"><div class="avatar avatar-xl" id="view-avatar"></div></div>
+          <div class="employee-detail-info"><h2 id="view-name"></h2><p id="view-pos" style="color:var(--text-secondary);margin-bottom:4px"></p><p id="view-dept" style="color:var(--text-muted);font-size:.875rem"></p></div>
+        </div>
+        <hr class="divider" />
+        <div class="employee-detail-grid">
+          <div class="employee-detail-field"><div class="label">Employee ID</div><div class="value" id="view-id"></div></div>
+          <div class="employee-detail-field"><div class="label">Email</div><div class="value" id="view-email"></div></div>
+          <div class="employee-detail-field"><div class="label">Phone</div><div class="value" id="view-phone"></div></div>
+          <div class="employee-detail-field"><div class="label">Join Date</div><div class="value" id="view-joined"></div></div>
+          <div class="employee-detail-field"><div class="label">Salary</div><div class="value" id="view-salary"></div></div>
+          <div class="employee-detail-field"><div class="label">Role</div><div class="value" id="view-role"></div></div>
+          <div class="employee-detail-field"><div class="label">Status</div><div class="value" id="view-status"></div></div>
+          <div class="employee-detail-field" style="grid-column:1/-1"><div class="label">Address</div><div class="value" id="view-address"></div></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary modal-close">Close</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="edit-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h3>Edit Employee</h3><button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Full Name *</label><input class="form-control" type="text" id="edit-name" /></div>
+        <div class="form-group"><label class="form-label">Email *</label><input class="form-control" type="email" id="edit-email" /></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" type="tel" id="edit-phone" /></div>
+        <div class="form-group"><label class="form-label">Department *</label><select class="form-control" id="edit-department"><option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option></select></div>
+        <div class="form-group"><label class="form-label">Position *</label><input class="form-control" type="text" id="edit-position" /></div>
+        <div class="form-group"><label class="form-label">Salary</label><input class="form-control" type="number" id="edit-salary" min="0" /></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Status</label><select class="form-control" id="edit-status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary modal-close">Cancel</button><button class="btn btn-primary" id="save-edit-btn">Save Changes</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="add-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h3>Add New Employee</h3><button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <form id="add-employee-form">
+          <div class="form-group"><label class="form-label">Full Name *</label><input class="form-control" type="text" id="add-name" placeholder="John Doe" required /></div>
+          <div class="form-group"><label class="form-label">Email *</label><input class="form-control" type="email" id="add-email" placeholder="john@corp.com" required /></div>
+          <div class="form-group"><label class="form-label">Department *</label><select class="form-control" id="add-department" required><option value="">Select department</option><option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option></select></div>
+          <div class="form-group"><label class="form-label">Position *</label><input class="form-control" type="text" id="add-position" placeholder="Software Engineer" required /></div>
+          <div class="form-group"><label class="form-label">Role</label><select class="form-control" id="add-role"><option value="employee">Employee</option><option value="manager">Manager</option></select></div>
+          <div class="form-group" style="margin:0"><label class="form-label">Salary</label><input class="form-control" type="number" id="add-salary" placeholder="65000" min="0" /></div>
+        </form>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary modal-close">Cancel</button><button class="btn btn-primary" id="save-add-btn">Add Employee</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/employees.js"></script>
+</body>
+</html>

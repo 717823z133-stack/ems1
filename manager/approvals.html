@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Approvals – Manager | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/manager/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Leave Approvals</h1><p>Review and manage leave requests from your team.</p></div>
+    </div>
+
+    <div class="report-tabs" style="border-bottom:2px solid var(--border-color);margin-bottom:var(--space-6);display:flex">
+      <button class="report-tab active" onclick="filterStatus('')">All</button>
+      <button class="report-tab" onclick="filterStatus('pending')">Pending</button>
+      <button class="report-tab" onclick="filterStatus('approved')">Approved</button>
+      <button class="report-tab" onclick="filterStatus('rejected')">Rejected</button>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table class="table">
+          <thead><tr><th>Employee</th><th>Leave Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="approvals-tbody"><tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('manager');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('Approvals', 'Manager');
+
+      var statusFilter = '';
+
+      function getTeamIds() {
+        return EMPLOYEES.filter(function(e) { return e.role === 'employee' && e.managerId === user.id; }).map(function(e) { return e.id; });
+      }
+
+      function render() {
+        var teamIds = getTeamIds();
+        var tbody = document.getElementById('approvals-tbody');
+        if (!tbody) return;
+        var leaves = LEAVES.filter(function(l) { return teamIds.indexOf(l.employeeId) !== -1; });
+        if (statusFilter) leaves = leaves.filter(function(l) { return l.status === statusFilter; });
+        leaves.sort(function(a, b) { return b.appliedDate.localeCompare(a.appliedDate); });
+
+        if (!leaves.length) {
+          tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">📋</div><h3>No requests</h3></div></td></tr>';
+          return;
+        }
+        tbody.innerHTML = leaves.map(function(l) {
+          var emp = EMPLOYEES.find(function(e) { return e.id === l.employeeId; });
+          var color = getAvatarColor(emp ? emp.name : '');
+          return '<tr><td><div class="flex items-center gap-2"><div class="avatar avatar-sm" style="background:' + color + '22;color:' + color + '">' + getInitials(emp ? emp.name : '?') + '</div><span class="font-medium">' + sanitize(emp ? emp.name : l.employeeId) + '</span></div></td><td style="text-transform:capitalize">' + l.type + '</td><td>' + formatDate(l.startDate) + '</td><td>' + formatDate(l.endDate) + '</td><td>' + l.days + '</td><td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + sanitize(l.reason) + '">' + sanitize(l.reason) + '</td><td>' + statusBadge(l.status) + '</td><td>' + (l.status === 'pending' ? '<div class="action-group"><button class="btn btn-sm btn-success" onclick="act(\x27' + l.id + '\x27, \x27approved\x27)">Approve</button><button class="btn btn-sm btn-danger" onclick="act(\x27' + l.id + '\x27, \x27rejected\x27)">Reject</button></div>' : '—') + '</td></tr>';
+        }).join('');
+      }
+
+      window.act = function(id, status) {
+        var l = LEAVES.find(function(lv) { return lv.id === id; });
+        if (!l) return;
+        l.status = status;
+        render();
+        showToast('Leave ' + status, status === 'approved' ? 'success' : 'error');
+      };
+
+      window.filterStatus = function(s) {
+        statusFilter = s;
+        document.querySelectorAll('.report-tab').forEach(function(t) { t.classList.remove('active'); });
+        event.currentTarget.classList.add('active');
+        render();
+      };
+
+      render();
+    })();
+  </script>
+  <style>
+    .report-tab { padding:10px 20px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;font-size:.875rem;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all .2s; }
+    .report-tab:hover { color:var(--text-primary); }
+    .report-tab.active { color:var(--primary-600);border-bottom-color:var(--primary-600); }
+  </style>
+</body>
+</html>

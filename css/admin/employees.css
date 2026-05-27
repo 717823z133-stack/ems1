@@ -1,0 +1,152 @@
+/* ==============================================
+   EMPLOYEES PAGE CSS
+   ============================================== */
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--navbar-height);
+  padding: var(--content-padding);
+  min-height: calc(100vh - var(--navbar-height));
+  transition: margin-left var(--transition-slow);
+}
+
+/* Employee Info Cell */
+.employee-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.employee-cell-info { min-width: 0; }
+.employee-cell-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.employee-cell-id { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+
+/* Action Buttons in table */
+.action-group {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* View Toggle */
+.view-toggle {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-tertiary);
+  padding: 3px;
+  border-radius: var(--radius-md);
+}
+.view-toggle-btn {
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all var(--transition-fast);
+}
+.view-toggle-btn.active {
+  background: var(--bg-primary);
+  color: var(--primary-600);
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+/* Card Grid View */
+.employee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-5);
+}
+.employee-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  text-align: center;
+  box-shadow: var(--card-shadow);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+.employee-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+}
+.employee-card .avatar {
+  margin: 0 auto var(--space-4);
+}
+.employee-card-name { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+.employee-card-pos  { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: var(--space-3); }
+.employee-card-dept {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  background: var(--primary-50);
+  color: var(--primary-700);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-bottom: var(--space-4);
+}
+[data-theme="dark"] .employee-card-dept { background: rgba(59,130,246,.12); color: var(--primary-400); }
+.employee-card-meta {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+.employee-card-meta-item { text-align: center; }
+.employee-card-meta-value { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+.employee-card-meta-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+.employee-card-actions { display: flex; gap: var(--space-2); justify-content: center; }
+
+/* Filter Panel */
+.filter-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-5);
+  display: none;
+}
+.filter-panel.open { display: block; }
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+}
+
+/* Detail Modal */
+.employee-detail {
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+.employee-detail-avatar { flex-shrink: 0; }
+.employee-detail-info { flex: 1; min-width: 0; }
+.employee-detail-info h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 2px; }
+.employee-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+.employee-detail-field { }
+.employee-detail-field .label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.employee-detail-field .value { font-size: 0.9375rem; color: var(--text-primary); font-weight: 500; }
+
+@media (max-width: 768px) {
+  .main-content { margin-left: 0; }
+}

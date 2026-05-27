@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Tasks – Employee | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/manager/tasks.css" />
+  <link rel="stylesheet" href="../css/employee/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>My Tasks</h1><p>Track your assigned tasks and update progress.</p></div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:var(--space-6)">
+      <div class="stat-card"><div class="stat-icon amber">⏳</div><div class="stat-info"><div class="stat-value" id="stat-pending">—</div><div class="stat-label">Pending</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">▶</div><div class="stat-info"><div class="stat-value" id="stat-inprog">—</div><div class="stat-label">In Progress</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value" id="stat-done">—</div><div class="stat-label">Completed</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="stat-value" id="stat-total">—</div><div class="stat-label">Total</div></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-bar" style="max-width:280px"><span class="search-icon">🔍</span><input type="search" class="form-control" id="task-search" placeholder="Search tasks…" /></div>
+      <select class="form-control" id="filter-status" style="width:auto"><option value="">All Statuses</option><option value="pending">Pending</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select>
+    </div>
+
+    <div id="tasks-list"></div>
+  </main>
+
+  <div class="modal-overlay" id="task-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h3 id="modal-task-title">Task Details</h3><button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <p class="text-secondary" id="modal-task-desc" style="margin-bottom:var(--space-5)"></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-5)">
+          <div><div class="form-label">Priority</div><div id="modal-priority"></div></div>
+          <div><div class="form-label">Due Date</div><div class="font-medium" id="modal-due"></div></div>
+          <div><div class="form-label">Status</div><div id="modal-status"></div></div>
+          <div><div class="form-label">Assigned By</div><div class="font-medium" id="modal-by"></div></div>
+        </div>
+        <div class="form-group">
+          <div class="flex justify-between text-sm mb-2"><label class="form-label" style="margin:0">Progress: <span id="modal-prog-val">0%</span></label></div>
+          <input type="range" id="progress-slider" min="0" max="100" step="5" style="width:100%;accent-color:var(--primary-600)" />
+          <div class="progress" style="margin-top:var(--space-2)"><div class="progress-bar" id="modal-prog-bar" style="width:0%"></div></div>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Update Status</label>
+          <select class="form-control" id="modal-new-status"><option value="pending">Pending</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary modal-close">Close</button><button class="btn btn-primary" id="save-progress-btn">Update</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('employee');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('My Tasks', 'Employee');
+
+      var currentTaskId = null;
+
+      function getFiltered() {
+        var q = document.getElementById('task-search').value.toLowerCase();
+        var st = document.getElementById('filter-status').value;
+        return TASKS.filter(function(t) {
+          if (t.assignedTo !== user.id) return false;
+          if (st && t.status !== st) return false;
+          if (q && !t.title.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      }
+
+      function render() {
+        var tasks = getFiltered();
+        updateStats();
+        var container = document.getElementById('tasks-list');
+        if (!container) return;
+        if (!tasks.length) {
+          container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✓</div><h3>No tasks found</h3></div>';
+          return;
+        }
+        container.innerHTML = '<div style="display:flex;flex-direction:column;gap:var(--space-4)">' + tasks.map(function(t) {
+          var overdue = new Date(t.dueDate) < new Date() && t.status !== 'completed';
+          return '<div class="card" style="cursor:pointer" onclick="openTask(\x27' + t.id + '\x27)"><div class="card-body" style="padding:var(--space-5) var(--space-6)"><div class="flex items-start gap-4"><div style="flex:1;min-width:0"><div class="flex items-center gap-2 mb-2"><span class="font-semibold">' + sanitize(t.title) + '</span><span class="priority-badge priority-' + t.priority + '">' + t.priority + '</span></div><p class="text-sm text-secondary" style="margin-bottom:var(--space-3)">' + sanitize(t.description) + '</p>' + (t.status === 'in-progress' ? '<div style="margin-bottom:var(--space-3)"><div class="flex justify-between text-sm text-secondary mb-1"><span>Progress</span><span>' + t.progress + '%</span></div><div class="progress"><div class="progress-bar" style="width:' + t.progress + '%"></div></div></div>' : '') + '<div class="flex items-center gap-4">' + statusBadge(t.status) + '<span class="text-sm ' + (overdue ? 'text-error' : 'text-muted') + '">📅 Due ' + formatDate(t.dueDate) + '</span></div></div><button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation();openTask(\x27' + t.id + '\x27)">Update</button></div></div></div>';
+        }).join('') + '</div>';
+      }
+
+      function updateStats() {
+        var myTasks = TASKS.filter(function(t) { return t.assignedTo === user.id; });
+        document.getElementById('stat-pending').textContent = myTasks.filter(function(t) { return t.status === 'pending'; }).length;
+        document.getElementById('stat-inprog').textContent = myTasks.filter(function(t) { return t.status === 'in-progress'; }).length;
+        document.getElementById('stat-done').textContent = myTasks.filter(function(t) { return t.status === 'completed'; }).length;
+        document.getElementById('stat-total').textContent = myTasks.length;
+      }
+
+      window.openTask = function(id) {
+        var t = TASKS.find(function(tk) { return tk.id === id; });
+        if (!t) return;
+        var emp = EMPLOYEES.find(function(e) { return e.id === t.assignedBy; });
+        currentTaskId = id;
+        document.getElementById('modal-task-title').textContent = t.title;
+        document.getElementById('modal-task-desc').textContent = t.description;
+        document.getElementById('modal-priority').innerHTML = statusBadge(t.priority);
+        document.getElementById('modal-due').textContent = formatDate(t.dueDate);
+        document.getElementById('modal-status').innerHTML = statusBadge(t.status);
+        document.getElementById('modal-by').textContent = emp ? emp.name : t.assignedBy;
+        document.getElementById('progress-slider').value = t.progress;
+        document.getElementById('modal-prog-val').textContent = t.progress + '%';
+        document.getElementById('modal-prog-bar').style.width = t.progress + '%';
+        document.getElementById('modal-new-status').value = t.status;
+        openModal('task-modal');
+      };
+
+      document.getElementById('progress-slider').addEventListener('input', function() {
+        document.getElementById('modal-prog-val').textContent = this.value + '%';
+        document.getElementById('modal-prog-bar').style.width = this.value + '%';
+      });
+
+      document.getElementById('save-progress-btn').addEventListener('click', function() {
+        var t = TASKS.find(function(tk) { return tk.id === currentTaskId; });
+        if (!t) return;
+        t.progress = parseInt(document.getElementById('progress-slider').value);
+        t.status = document.getElementById('modal-new-status').value;
+        if (t.status === 'completed') t.progress = 100;
+        closeModal('task-modal');
+        render();
+        showToast('Task updated', 'success');
+      });
+
+      document.querySelectorAll('.modal-close').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var o = btn.closest('.modal-overlay');
+          if (o) { o.classList.remove('active'); document.body.style.overflow = ''; }
+        });
+      });
+      document.querySelectorAll('.modal-overlay').forEach(function(o) {
+        o.addEventListener('click', function(e) {
+          if (e.target === o) { o.classList.remove('active'); document.body.style.overflow = ''; }
+        });
+      });
+
+      document.getElementById('task-search').addEventListener('input', render);
+      document.getElementById('filter-status').addEventListener('change', render);
+
+      render();
+    })();
+  </script>
+</body>
+</html>

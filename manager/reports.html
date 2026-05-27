@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports – Manager | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/admin/reports.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Team Reports</h1><p>Performance and attendance overview for your team.</p></div>
+    </div>
+
+    <div class="dashboard-row cols-1-1">
+      <div class="card">
+        <div class="card-header"><h3>Task Completion Rate</h3></div>
+        <div class="card-body"><div class="bar-chart-container" id="task-chart"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Leave Usage This Year</h3></div>
+        <div class="card-body"><div class="bar-chart-container" id="leave-chart"></div></div>
+      </div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('manager');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('Reports', 'Manager');
+
+      var team = EMPLOYEES.filter(function(e) { return e.role === 'employee' && e.managerId === user.id; });
+      var teamIds = team.map(function(e) { return e.id; });
+
+      // Task chart
+      var taskChart = document.getElementById('task-chart');
+      if (taskChart) {
+        taskChart.innerHTML = team.map(function(e) {
+          var myTasks = TASKS.filter(function(t) { return t.assignedTo === e.id; });
+          var done = myTasks.filter(function(t) { return t.status === 'completed'; }).length;
+          var total = myTasks.length || 1;
+          var pct = Math.round((done / total) * 100);
+          return '<div class="bar-chart-row"><span class="bar-chart-label">' + e.name.split(' ')[0] + '</span><div class="bar-chart-track"><div class="bar-chart-fill green" style="width:' + pct + '%">' + done + '/' + total + ' (' + pct + '%)</div></div></div>';
+        }).join('') || '<p style="color:var(--text-muted)">No data</p>';
+      }
+
+      // Leave chart
+      var leaveChart = document.getElementById('leave-chart');
+      if (leaveChart) {
+        leaveChart.innerHTML = team.map(function(e) {
+          var used = LEAVES.filter(function(l) { return l.employeeId === e.id && l.status === 'approved'; }).reduce(function(s, l) { return s + l.days; }, 0);
+          var pct = Math.round((used / 20) * 100);
+          return '<div class="bar-chart-row"><span class="bar-chart-label">' + e.name.split(' ')[0] + '</span><div class="bar-chart-track"><div class="bar-chart-fill amber" style="width:' + pct + '%">' + used + ' days</div></div></div>';
+        }).join('') || '<p style="color:var(--text-muted)">No data</p>';
+      }
+    })();
+  </script>
+</body>
+</html>

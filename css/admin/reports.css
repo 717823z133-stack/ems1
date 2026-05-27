@@ -1,0 +1,129 @@
+/* ==============================================
+   REPORTS PAGE CSS
+   ============================================== */
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--navbar-height);
+  padding: var(--content-padding);
+  min-height: calc(100vh - var(--navbar-height));
+  transition: margin-left var(--transition-slow);
+}
+
+/* Report Tabs */
+.report-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border-color);
+  margin-bottom: var(--space-6);
+  overflow-x: auto;
+}
+.report-tab {
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.report-tab:hover { color: var(--text-primary); }
+.report-tab.active {
+  color: var(--primary-600);
+  border-bottom-color: var(--primary-600);
+}
+
+/* Chart Placeholder */
+.chart-area {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  position: relative;
+  overflow: hidden;
+}
+.chart-area-icon { font-size: 2rem; opacity: .4; }
+
+/* Bar Chart */
+.bar-chart-container {
+  padding: var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.bar-chart-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.bar-chart-label {
+  width: 120px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  text-align: right;
+}
+.bar-chart-track {
+  flex: 1;
+  height: 28px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  position: relative;
+}
+.bar-chart-fill {
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--primary-500);
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  transition: width 800ms ease;
+  white-space: nowrap;
+  min-width: 40px;
+}
+.bar-chart-fill.green  { background: var(--success-500); }
+.bar-chart-fill.amber  { background: var(--warning-500); }
+
+/* Summary Stat Boxes */
+.report-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.report-summary-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  text-align: center;
+}
+.report-summary-box .value { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
+.report-summary-box .label { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* Export Bar */
+.export-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 768px) {
+  .main-content { margin-left: 0; }
+  .bar-chart-label { width: 80px; }
+}

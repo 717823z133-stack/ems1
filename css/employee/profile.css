@@ -1,0 +1,147 @@
+/* ==============================================
+   EMPLOYEE PROFILE CSS
+   ============================================== */
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--navbar-height);
+  padding: var(--content-padding);
+  min-height: calc(100vh - var(--navbar-height));
+  transition: margin-left var(--transition-slow);
+}
+
+/* Profile Layout */
+.profile-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* Profile Card */
+.profile-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+}
+.profile-card-cover {
+  height: 100px;
+  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-500) 100%);
+  position: relative;
+}
+.profile-card-avatar-wrap {
+  position: absolute;
+  bottom: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.profile-card-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid var(--card-bg);
+  background: var(--primary-100);
+  color: var(--primary-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+[data-theme="dark"] .profile-card-avatar { background: rgba(59,130,246,.2); color: var(--primary-300); border-color: var(--card-bg); }
+.profile-card-body { padding: 44px var(--space-6) var(--space-6); text-align: center; }
+.profile-card-name  { font-size: 1.125rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.profile-card-title { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--space-3); }
+.profile-card-dept  {
+  display: inline-flex;
+  padding: 4px 12px;
+  background: var(--primary-50);
+  color: var(--primary-700);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin-bottom: var(--space-5);
+}
+[data-theme="dark"] .profile-card-dept { background: rgba(59,130,246,.12); color: var(--primary-400); }
+.profile-card-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: var(--space-4);
+}
+.profile-card-stat-value { font-size: 1.125rem; font-weight: 700; color: var(--text-primary); }
+.profile-card-stat-label { font-size: 0.75rem; color: var(--text-muted); }
+
+/* Profile Info Tabs */
+.profile-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border-color);
+  margin-bottom: var(--space-6);
+  overflow-x: auto;
+}
+.profile-tab {
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.profile-tab:hover { color: var(--text-primary); }
+.profile-tab.active { color: var(--primary-600); border-bottom-color: var(--primary-600); }
+.profile-tab-panel { display: none; }
+.profile-tab-panel.active { display: block; }
+
+/* Info Section */
+.info-section { margin-bottom: var(--space-6); }
+.info-section-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-color);
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+.info-field .field-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.info-field .field-value {
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Edit Form */
+.edit-mode .field-value { display: none; }
+.edit-mode .field-input { display: block; }
+.field-input { display: none; width: 100%; }
+
+@media (max-width: 1024px) { .profile-layout { grid-template-columns: 1fr; } }
+@media (max-width: 768px)  { .main-content { margin-left: 0; } .info-grid { grid-template-columns: 1fr; } }

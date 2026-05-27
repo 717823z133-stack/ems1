@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Team – Manager | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/manager/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>My Team</h1><p>Manage and view your direct reports.</p></div>
+    </div>
+    <div id="team-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-5)"></div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = getCurrentUser();
+      if (!user || user.role !== 'manager') { window.location.href = '../login.html'; return; }
+      renderSidebar(user.role, '../');
+      renderNavbar('My Team', 'Manager');
+
+      var team = EMPLOYEES.filter(function(e) { return e.role === 'employee' && e.managerId === user.id; });
+      var grid = document.getElementById('team-grid');
+      if (!grid) return;
+
+      if (!team.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">👥</div><h3>No team members assigned</h3></div>';
+        return;
+      }
+
+      grid.innerHTML = team.map(function(e) {
+        var color = getAvatarColor(e.name);
+        return '<div class="card" style="padding:var(--space-6);text-align:center;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'var(--card-shadow-hover)\'" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'\'"><div class="avatar avatar-lg" style="margin:0 auto var(--space-4);background:' + color + '22;color:' + color + '">' + getInitials(e.name) + '</div><div style="font-size:1rem;font-weight:600;margin-bottom:2px">' + sanitize(e.name) + '</div><div style="font-size:.875rem;color:var(--text-secondary);margin-bottom:var(--space-3)">' + sanitize(e.position) + '</div><div style="display:inline-flex;padding:3px 10px;background:var(--primary-50);color:var(--primary-700);border-radius:var(--radius-full);font-size:.75rem;font-weight:500;margin-bottom:var(--space-4)">' + sanitize(e.department) + '</div><div style="display:flex;justify-content:space-around;padding-top:var(--space-4);border-top:1px solid var(--border-color)"><div style="text-align:center"><div style="font-size:.875rem;font-weight:700;color:var(--text-primary)">' + formatDate(e.joinDate, { year: 'numeric' }) + '</div><div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase">Joined</div></div><div style="text-align:center">' + statusBadge(e.status) + '</div></div></div>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

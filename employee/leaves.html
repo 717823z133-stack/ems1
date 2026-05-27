@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Leaves – Employee | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/employee/dashboard.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>My Leaves</h1><p>Apply for leave and track your leave history.</p></div>
+      <div class="page-header-actions"><button class="btn btn-primary" id="apply-btn">+ Apply Leave</button></div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:var(--space-6)">
+      <div class="stat-card"><div class="stat-icon blue">🗓</div><div class="stat-info"><div class="stat-value" id="bal-annual">—</div><div class="stat-label">Annual Remaining</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">🤒</div><div class="stat-info"><div class="stat-value" id="bal-sick">—</div><div class="stat-label">Sick Remaining</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">☕</div><div class="stat-info"><div class="stat-value" id="bal-casual">—</div><div class="stat-label">Casual Remaining</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✓</div><div class="stat-info"><div class="stat-value" id="bal-used">—</div><div class="stat-label">Total Used</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Leave History</h3></div>
+      <div class="table-wrapper">
+        <table class="table">
+          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Applied On</th><th>Status</th></tr></thead>
+          <tbody id="leaves-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="apply-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header"><h3>Apply for Leave</h3><button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Leave Type *</label><select class="form-control" id="leave-type"><option value="annual">Annual Leave</option><option value="sick">Sick Leave</option><option value="casual">Casual Leave</option></select></div>
+        <div class="form-group"><label class="form-label">Start Date *</label><input class="form-control" type="date" id="leave-start" required /></div>
+        <div class="form-group"><label class="form-label">End Date *</label><input class="form-control" type="date" id="leave-end" required /></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Reason *</label><textarea class="form-control" id="leave-reason" rows="3" placeholder="Brief reason for leave…" required></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary modal-close">Cancel</button><button class="btn btn-primary" id="submit-leave-btn">Submit Request</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    (function() {
+      var user = initApp('employee');
+      if (!user) return;
+      renderSidebar(user.role, '../');
+      renderNavbar('My Leaves', 'Employee');
+
+      var LIMITS = { annual: 20, sick: 12, casual: 6 };
+      var myLeaves = [];
+
+      function load() {
+        myLeaves = LEAVES.filter(function(l) { return l.employeeId === user.id; });
+        renderBalances();
+        renderTable();
+      }
+
+      function renderBalances() {
+        var used = { annual: 0, sick: 0, casual: 0 };
+        myLeaves.filter(function(l) { return l.status === 'approved'; }).forEach(function(l) { used[l.type] = (used[l.type] || 0) + l.days; });
+        document.getElementById('bal-annual').textContent = (LIMITS.annual - used.annual) + ' days';
+        document.getElementById('bal-sick').textContent = (LIMITS.sick - used.sick) + ' days';
+        document.getElementById('bal-casual').textContent = (LIMITS.casual - used.casual) + ' days';
+        document.getElementById('bal-used').textContent = (used.annual + used.sick + used.casual) + ' days';
+      }
+
+      function renderTable() {
+        var tbody = document.getElementById('leaves-tbody');
+        if (!tbody) return;
+        var sorted = myLeaves.slice().sort(function(a, b) { return b.appliedDate.localeCompare(a.appliedDate); });
+        if (!sorted.length) {
+          tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">📋</div><h3>No leave requests yet</h3></div></td></tr>';
+          return;
+        }
+        tbody.innerHTML = sorted.map(function(l) {
+          return '<tr><td style="text-transform:capitalize">' + l.type + '</td><td>' + formatDate(l.startDate) + '</td><td>' + formatDate(l.endDate) + '</td><td>' + l.days + '</td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + sanitize(l.reason) + '</td><td>' + formatDate(l.appliedDate) + '</td><td>' + statusBadge(l.status) + '</td></tr>';
+        }).join('');
+      }
+
+      function submitLeave() {
+        var type = document.getElementById('leave-type').value;
+        var start = document.getElementById('leave-start').value;
+        var end = document.getElementById('leave-end').value;
+        var reason = document.getElementById('leave-reason').value.trim();
+        if (!start || !end || !reason) { showToast('Please fill all fields', 'error'); return; }
+        if (end < start) { showToast('End date must be after start date', 'error'); return; }
+        var days = Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
+        myLeaves.push({
+          id: 'LVE' + Date.now(),
+          employeeId: user.id,
+          type: type, startDate: start, endDate: end, days: days, reason: reason,
+          status: 'pending',
+          appliedDate: new Date().toISOString().slice(0, 10),
+          approvedBy: null
+        });
+        closeModal('apply-modal');
+        document.getElementById('leave-type').value = 'annual';
+        document.getElementById('leave-start').value = '';
+        document.getElementById('leave-end').value = '';
+        document.getElementById('leave-reason').value = '';
+        renderBalances();
+        renderTable();
+        showToast('Leave request submitted', 'success');
+      }
+
+      document.getElementById('apply-btn').addEventListener('click', function() { openModal('apply-modal'); });
+      document.getElementById('submit-leave-btn').addEventListener('click', submitLeave);
+
+      document.querySelectorAll('.modal-close').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var overlay = btn.closest('.modal-overlay');
+          if (overlay) { overlay.classList.remove('active'); document.body.style.overflow = ''; }
+        });
+      });
+      document.querySelectorAll('.modal-overlay').forEach(function(o) {
+        o.addEventListener('click', function(e) {
+          if (e.target === o) { o.classList.remove('active'); document.body.style.overflow = ''; }
+        });
+      });
+
+      load();
+    })();
+  </script>
+</body>
+</html>

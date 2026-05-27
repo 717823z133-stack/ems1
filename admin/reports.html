@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports – Admin | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/admin/reports.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>Reports &amp; Analytics</h1><p>Organization-wide insights and data reports.</p></div>
+      <div class="page-header-actions"><button class="btn btn-secondary" data-export="PDF">⬇ Export PDF</button><button class="btn btn-primary" data-export="CSV">⬇ Export CSV</button></div>
+    </div>
+
+    <div class="report-tabs">
+      <button class="report-tab active" data-panel="panel-headcount">Headcount</button>
+      <button class="report-tab" data-panel="panel-attendance">Attendance</button>
+      <button class="report-tab" data-panel="panel-salary">Salary</button>
+      <button class="report-tab" data-panel="panel-tasks">Tasks</button>
+    </div>
+
+    <div class="report-panel" id="panel-headcount">
+      <div class="card">
+        <div class="card-header"><h3>Employee Distribution by Department</h3></div>
+        <div class="card-body"><div class="bar-chart-container" id="headcount-chart"><div class="skeleton" style="height:32px;margin-bottom:8px"></div><div class="skeleton" style="height:32px;margin-bottom:8px"></div><div class="skeleton" style="height:32px"></div></div></div>
+      </div>
+    </div>
+
+    <div class="report-panel" id="panel-attendance" style="display:none">
+      <div class="card">
+        <div class="card-header"><h3>Daily Attendance Rate (Last 7 Days)</h3></div>
+        <div class="card-body"><div class="bar-chart-container" id="attendance-report"></div></div>
+      </div>
+    </div>
+
+    <div class="report-panel" id="panel-salary" style="display:none">
+      <div class="report-summary-grid" id="salary-summary"></div>
+      <div class="card">
+        <div class="card-header"><h3>Average Salary by Department</h3></div>
+        <div class="card-body"><div class="bar-chart-container" id="salary-report"></div></div>
+      </div>
+    </div>
+
+    <div class="report-panel" id="panel-tasks" style="display:none">
+      <div class="card">
+        <div class="card-header"><h3>Task Status Distribution</h3></div>
+        <div class="card-body"><div class="bar-chart-container" id="task-report"></div></div>
+      </div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/reports.js"></script>
+</body>
+</html>

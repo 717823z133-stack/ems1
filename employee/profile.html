@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile – Employee | CorpEMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/navbar.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/employee/profile.css" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar"></aside>
+  <header id="navbar" class="navbar"></header>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-info"><h1>My Profile</h1><p>View and manage your personal information.</p></div>
+      <div class="page-header-actions">
+        <button class="btn btn-primary" id="edit-btn">✎ Edit Profile</button>
+        <div id="edit-actions" class="hidden" style="display:flex;gap:var(--space-3)"><button class="btn btn-secondary" id="cancel-edit-btn">Cancel</button><button class="btn btn-primary" id="save-btn">Save Changes</button></div>
+      </div>
+    </div>
+
+    <div class="profile-layout">
+      <div class="profile-card">
+        <div class="profile-card-cover"></div>
+        <div class="profile-card-avatar-wrap"><div class="profile-card-avatar profile-avatar-el"></div></div>
+        <div class="profile-card-body">
+          <div class="profile-card-name" id="profile-name">—</div>
+          <div class="profile-card-title" id="profile-title">—</div>
+          <div class="profile-card-dept" id="profile-dept">—</div>
+          <div class="profile-card-stats">
+            <div><div class="profile-card-stat-value" id="profile-id">—</div><div class="profile-card-stat-label">Employee ID</div></div>
+            <div><div class="profile-card-stat-value">Active</div><div class="profile-card-stat-label">Status</div></div>
+          </div>
+          <div style="display:flex;gap:var(--space-3)"><a href="attendance.html" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center">Attendance</a><a href="salary.html" class="btn btn-outline-primary btn-sm" style="flex:1;justify-content:center">Salary</a></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="profile-tabs">
+          <button class="profile-tab active" data-panel="tab-personal">👤 Personal</button>
+          <button class="profile-tab" data-panel="tab-work">🏢 Work</button>
+          <button class="profile-tab" data-panel="tab-security">🔒 Security</button>
+        </div>
+
+        <div class="profile-tab-panel active" id="tab-personal">
+          <div class="card">
+            <div class="card-body">
+              <div class="info-section">
+                <div class="info-section-title">Personal Information</div>
+                <div class="info-grid">
+                  <div class="info-field"><div class="field-label">Full Name</div><div class="field-value" id="info-name" data-info-field>—</div><input class="form-control field-input" type="text" id="edit-name" data-edit-field style="display:none" /></div>
+                  <div class="info-field"><div class="field-label">Email Address</div><div class="field-value" id="info-email" data-info-field>—</div><div style="font-size:.8125rem;color:var(--text-muted)" data-edit-field style="display:none">Email cannot be changed</div></div>
+                  <div class="info-field"><div class="field-label">Phone Number</div><div class="field-value" id="info-phone" data-info-field>—</div><input class="form-control field-input" type="tel" id="edit-phone" data-edit-field style="display:none" /></div>
+                </div>
+              </div>
+              <div class="info-section" style="margin:0">
+                <div class="info-section-title">Address</div>
+                <div class="info-field"><div class="field-value" id="info-address" data-info-field>—</div><textarea class="form-control field-input" id="edit-address" rows="2" data-edit-field style="display:none"></textarea></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-tab-panel" id="tab-work">
+          <div class="card">
+            <div class="card-body">
+              <div class="info-section">
+                <div class="info-section-title">Work Information</div>
+                <div class="info-grid">
+                  <div class="info-field"><div class="field-label">Department</div><div class="field-value" id="info-dept">—</div></div>
+                  <div class="info-field"><div class="field-label">Position</div><div class="field-value" id="info-pos">—</div></div>
+                  <div class="info-field"><div class="field-label">Join Date</div><div class="field-value" id="info-joined">—</div></div>
+                  <div class="info-field"><div class="field-label">Salary</div><div class="field-value" id="info-salary">—</div></div>
+                  <div class="info-field"><div class="field-label">Role</div><div class="field-value" id="info-role">—</div></div>
+                  <div class="info-field"><div class="field-label">Status</div><div class="field-value" id="info-status">—</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-tab-panel" id="tab-security">
+          <div class="card">
+            <div class="card-body">
+              <div class="info-section-title">Change Password</div>
+              <div style="max-width:400px;margin-top:var(--space-4)">
+                <div class="form-group"><label class="form-label">Current Password</label><input class="form-control" type="password" id="current-pass" placeholder="Enter current password" /></div>
+                <div class="form-group"><label class="form-label">New Password</label><input class="form-control" type="password" id="new-pass" placeholder="Min 6 characters" /></div>
+                <div class="form-group" style="margin:0"><label class="form-label">Confirm New Password</label><input class="form-control" type="password" id="confirm-pass" placeholder="Repeat new password" /></div>
+                <div style="margin-top:var(--space-5)"><button class="btn btn-primary" id="change-pass-btn">Update Password</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="toast-container"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/employee/profile.js"></script>
+</body>
+</html>

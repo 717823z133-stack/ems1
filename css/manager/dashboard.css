@@ -1,0 +1,79 @@
+/* ==============================================
+   MANAGER DASHBOARD CSS
+   ============================================== */
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--navbar-height);
+  padding: var(--content-padding);
+  min-height: calc(100vh - var(--navbar-height));
+  transition: margin-left var(--transition-slow);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.dashboard-row {
+  display: grid;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.dashboard-row.cols-2-1 { grid-template-columns: 2fr 1fr; }
+.dashboard-row.cols-1-1 { grid-template-columns: 1fr 1fr; }
+
+/* Team Member Cards */
+.team-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+.team-mini-card {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border: 1px solid var(--border-color);
+  transition: all var(--transition-fast);
+}
+.team-mini-card:hover {
+  border-color: var(--primary-300);
+  background: var(--primary-50);
+}
+[data-theme="dark"] .team-mini-card:hover { background: rgba(59,130,246,.06); border-color: rgba(59,130,246,.2); }
+.team-mini-info { min-width: 0; }
+.team-mini-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+.team-mini-role { font-size: 0.75rem; color: var(--text-muted); }
+
+/* Task Priority List */
+.task-priority-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.task-priority-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--border-color);
+  transition: all var(--transition-fast);
+}
+.task-priority-item:hover { background: var(--bg-secondary); }
+.task-priority-item.high   { border-left-color: var(--error-500); }
+.task-priority-item.medium { border-left-color: var(--warning-500); }
+.task-priority-item.low    { border-left-color: var(--success-500); }
+
+.task-priority-info { flex: 1; min-width: 0; }
+.task-priority-title { font-size: 0.875rem; font-weight: 500; color: var(--text-primary); }
+.task-priority-assignee { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+@media (max-width: 1280px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1024px) {
+  .dashboard-row.cols-2-1 { grid-template-columns: 1fr; }
+  .dashboard-row.cols-1-1 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) { .main-content { margin-left: 0; } }
